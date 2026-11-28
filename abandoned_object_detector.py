@@ -108,6 +108,9 @@ class AbandonedObjectDetector:
         history_len: int = 200,
         history_stride: int = 5,
         alerts_dir: str = "alerts",
+        verifier: str = "legacy",
+        yolov8_model: str = "yolov8n.pt",
+        yolov8_imgsz: int = 416,
     ):
         self.camera_id = camera_id
         self.static_frame_threshold = static_frame_threshold
@@ -144,11 +147,23 @@ class AbandonedObjectDetector:
                 "use 'edge_adaptive', 'first_frame', 'mog2', or 'knn'"
             )
 
-        self.mobilenet = cv2.dnn.readNetFromCaffe(mobilenet_prototxt, mobilenet_model)
-        self.yolo = Detector(yolo_dir, detection_confidence, nms_threshold)
-        labels_path = os.path.join(yolo_dir, "coco.names")
-        with open(labels_path, "r", encoding="utf-8") as f:
-            self.yolo_labels = f.read().strip().split("\n")
+        self.verifier = verifier
+        self.yolov8_imgsz = yolov8_imgsz
+        if verifier == "legacy":
+            self.mobilenet = cv2.dnn.readNetFromCaffe(mobilenet_prototxt, mobilenet_model)
+            self.yolo = Detector(yolo_dir, detection_confidence, nms_threshold)
+            labels_path = os.path.join(yolo_dir, "coco.names")
+            with open(labels_path, "r", encoding="utf-8") as f:
+                self.yolo_labels = f.read().strip().split("\n")
+            self._yolov8 = None
+        elif verifier == "yolov8n":
+            from ultralytics import YOLO
+            self.mobilenet = None
+            self.yolo = None
+            self.yolo_labels = ["person"]
+            self._yolov8 = YOLO(yolov8_model)
+        else:
+            raise ValueError(f"unknown verifier {verifier!r}; use 'legacy' or 'yolov8n'")
 
         self._first_frame: Optional[np.ndarray] = None
         self._ref_gray: Optional[np.ndarray] = None
@@ -211,9 +226,22 @@ class AbandonedObjectDetector:
         mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8), iterations=5)
         return mask
 
+    def _detect_yolov8_persons(self, img: np.ndarray) -> List[List[int]]:
+        if img.size == 0:
+            return []
+        res = self._yolov8.predict(
+            img, device="cpu", imgsz=self.yolov8_imgsz,
+            conf=self.min_confidence, classes=[0], verbose=False
+        )[0]
+        if res.boxes is None or len(res.boxes) == 0:
+            return []
+        return [[int(v) for v in b] for b in res.boxes.xyxy.cpu().numpy()]
+
     def _is_mobilenet_person(self, crop: np.ndarray) -> bool:
         if crop.size == 0:
             return False
+        if self.verifier == "yolov8n":
+            return len(self._detect_yolov8_persons(crop)) > 0
         blob = cv2.dnn.blobFromImage(cv2.resize(crop, (300, 300)), 0.007843, (300, 300), 127.5)
         self.mobilenet.setInput(blob)
         dets = self.mobilenet.forward()
@@ -224,6 +252,8 @@ class AbandonedObjectDetector:
         return False
 
     def _detect_yolo_persons(self, img: np.ndarray) -> List[List[int]]:
+        if self.verifier == "yolov8n":
+            return self._detect_yolov8_persons(img)
         boxes, idxs, class_ids, _ = self.yolo.detect(img)
         persons: List[List[int]] = []
         if idxs is not None and len(idxs) > 0:

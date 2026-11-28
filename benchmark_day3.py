@@ -39,6 +39,10 @@ def make_runner(kind: str):
         det = AbandonedObjectDetector("bench", background_method="edge_adaptive")
         return lambda f: det.process(f)
 
+    if kind == "proposed_yolov8n":
+        det = AbandonedObjectDetector("bench", background_method="edge_adaptive", verifier="yolov8n")
+        return lambda f: det.process(f)
+
     if kind == "mobilenet_cont":
         net = cv2.dnn.readNetFromCaffe(
             "mobilenet_data/MobileNetSSD_deploy.prototxt.txt",
@@ -139,6 +143,7 @@ def main():
     ]
     try:
         import ultralytics  # noqa: F401
+        methods.append(("Proposed (Event-Gated YOLOv8n)", "proposed_yolov8n"))
         methods.append(("Continuous YOLOv8n (416 px)", "yolov8n_cont"))
     except Exception:
         print("[Note] ultralytics not installed; skipping YOLOv8n.")

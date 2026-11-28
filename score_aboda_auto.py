@@ -110,7 +110,7 @@ def alert_coverage(run, gt_list, tps, pad):
 NO_LIMIT = 1e9
 
 
-def make_detector(variant_cfg, stem, drift, dwell):
+def make_detector(variant_cfg, stem, drift, dwell, verifier="legacy"):
     """variant_cfg = (veto, persist). Uses the shipped AbandonedObjectDetector (edge_adaptive) directly;
     it is functionally identical to eval_aboda_v4.UpgradedAODv4, so that wrapper is no longer needed."""
     from abandoned_object_detector import AbandonedObjectDetector
@@ -132,7 +132,7 @@ def make_detector(variant_cfg, stem, drift, dwell):
                 ]
             return out
 
-    det = Variant(stem, background_method="edge_adaptive")
+    det = Variant(stem, background_method="edge_adaptive", verifier=verifier)
     det.max_center_drift = drift
     det.static_frame_threshold = dwell
     return det
@@ -152,9 +152,10 @@ ABLATION = {
 }
 
 
-def run_video(vp, drift, veto, persist, dwell, cache_dir, mnet=True):
+def run_video(vp, drift, veto, persist, dwell, cache_dir, mnet=True, verifier="legacy"):
     stem = os.path.splitext(os.path.basename(vp))[0].lower()
-    key = f"{stem}__d{drift:g}_s{dwell}_v{int(veto)}_p{int(persist)}{'' if mnet else '_m0'}.json"
+    vtag = "" if verifier == "legacy" else f"_{verifier}"
+    key = f"{stem}__d{drift:g}_s{dwell}_v{int(veto)}_p{int(persist)}{'' if mnet else '_m0'}{vtag}.json"
     path = os.path.join(cache_dir, key)
     if os.path.exists(path):
         with open(path) as f:
@@ -162,7 +163,7 @@ def run_video(vp, drift, veto, persist, dwell, cache_dir, mnet=True):
 
     cap = cv2.VideoCapture(vp)
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
-    det = make_detector((veto, persist, mnet), stem, drift, dwell)
+    det = make_detector((veto, persist, mnet), stem, drift, dwell, verifier=verifier)
     events, abandoned_by_frame, frames, comp = [], {}, 0, 0.0
     while True:
         ret, frame = cap.read()
@@ -196,7 +197,7 @@ def evaluate(videos, gt, drift, veto, persist, dwell, args, mnet=True):
         if stem not in gt:
             print(f"[warn] no GT for {stem}, skipped")
             continue
-        run = run_video(vp, drift, veto, persist, dwell, args.cache_dir, mnet)
+        run = run_video(vp, drift, veto, persist, dwell, args.cache_dir, mnet, verifier=args.verifier)
         g = gt[stem]
         tps, fp, fn = match_events(g, run["events"], run["fps"], args.pad, args.max_delay_s,
                                    early_tol=int(args.early_tol_s * run["fps"]))
@@ -243,7 +244,7 @@ def explain(videos, gt, args):
         stem = os.path.splitext(os.path.basename(vp))[0].lower()
         if stem not in gt:
             continue
-        run = run_video(vp, 40.0, True, True, 146, args.cache_dir)
+        run = run_video(vp, 40.0, True, True, 146, args.cache_dir, verifier=args.verifier)
         fps = run["fps"]
         print(f"\n{stem}: {run['frames']} frames @ {fps:.1f} fps")
         for g in gt[stem]:
@@ -271,7 +272,8 @@ def mode_score(videos, gt, args):
         cs = f"{100 * sum(c) / len(c):.0f}%" if c else "-"
         print(f"| {stem} | {n} | {tp} | {fp} | {fn} | {ds} | {cs} | {own}/{n} | {fps:.1f} |")
     print("\n" + HEADER)
-    print(fmt_row("Full pipeline (delta_max=40, theta_s=146)", summarize(T, delays, covs)))
+    label = f"Full pipeline ({args.verifier}, delta_max=40, theta_s=146)"
+    print(fmt_row(label, summarize(T, delays, covs)))
     if args.explain:
         explain(videos, gt, args)
 
@@ -345,7 +347,7 @@ def mode_snap(videos, gt, args):
         stem = os.path.splitext(os.path.basename(vp))[0].lower()
         if stem not in gt:
             continue
-        run = run_video(vp, 40.0, True, True, 146, args.cache_dir)
+        run = run_video(vp, 40.0, True, True, 146, args.cache_dir, verifier=args.verifier)
         for i, g in enumerate(gt[stem]):
             for tag, fr in (("at", g["frame"]), ("plus10s", g["frame"] + int(10 * run["fps"]))):
                 img = grab(vp, min(fr, run["frames"]))
@@ -416,12 +418,16 @@ def main():
                          "dwell threshold 146 f + 2 confirmation checks; the dwell clock starts at placement, "
                          "the GT frame is when the owner leaves)")
     ap.add_argument("--explain", action="store_true", help="print GT vs alerts per video (score mode)")
+    ap.add_argument("--verifier", choices=["legacy", "yolov8n"], default="legacy")
     args = ap.parse_args()
 
     if args.mode == "annotate":
         return mode_annotate(args)
     gt = json.load(open(args.gt))
-    videos = sorted(glob.glob(os.path.join(args.dir, "*.avi")), key=natural_key)
+    videos = sorted(
+        glob.glob(os.path.join(args.dir, "*.avi")) + glob.glob(os.path.join(args.dir, "*.mp4")),
+        key=natural_key,
+    )
     {"score": mode_score, "ablate": mode_ablate, "sweep": mode_sweep, "snap": mode_snap}[args.mode](videos, gt, args)
 
 
