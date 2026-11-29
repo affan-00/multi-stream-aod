@@ -1,0 +1,11 @@
+| Video | GT | TP | FP | FN | Delay (s) | FPS |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| leftbag | 1 | 0 | 0 | 1 | - | 33.3 |
+| leftbag_atchair | 1 | 0 | 0 | 1 | - | 35.7 |
+| leftbag_behindchair | 1 | 0 | 0 | 1 | - | 35.6 |
+| leftbag_pickedup | 1 | 0 | 0 | 1 | - | 35.6 |
+| leftbox | 1 | 0 | 0 | 1 | - | 35.7 |
+
+| Configuration | TP | FP | FN | Precision [95% CI] | Recall [95% CI] | F1 | Mean delay (s) | FPS |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Continuous YOLOv8n bag-only + same decision rule (640px, conf 0.1) | 0 | 0 | 5 | 0.000 [0.00,0.00] | 0.000 [-0.00,0.43] | 0.000 | nan | 35.0 |

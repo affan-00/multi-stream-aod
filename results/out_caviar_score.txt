@@ -1,0 +1,32 @@
+
+| Video | GT | TP | FP | FN | Delay (s) | Persistence | Owner | FPS |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| leftbag | 1 | 1 | 0 | 0 | -2.1 | 100% | 1/1 | 878.5 |
+| leftbag_atchair | 1 | 0 | 0 | 1 | - | - | 0/1 | 933.1 |
+| leftbag_behindchair | 1 | 0 | 0 | 1 | - | - | 0/1 | 916.0 |
+| leftbag_pickedup | 1 | 0 | 1 | 1 | - | - | 0/1 | 839.5 |
+| leftbox | 1 | 0 | 1 | 1 | - | - | 0/1 | 770.3 |
+
+| Configuration | TP | FP | FN | Precision [95% CI] | Recall [95% CI] | F1 | Mean delay (s) | Alert persistence | Owner box returned | FPS (total frames / total compute) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Full pipeline (legacy, delta_max=40, theta_s=146) | 1 | 2 | 4 | 0.333 [0.06,0.79] | 0.200 [0.04,0.62] | 0.250 | -2.1 | 100% | 1/5 | 867.4 |
+
+leftbag: 1440 frames @ 25.0 fps
+  GT    frame  1201 (  48.0s) bbox [294, 93, 321, 131]
+  ALERT frame  1149 (  46.0s) bbox [294, 102, 318, 123] -> nearest GT: dt=-2.1s, centre dist=2px, spatial=ok
+
+leftbag_atchair: 1116 frames @ 25.0 fps
+  GT    frame   631 (  25.2s) bbox [66, 117, 79, 129]
+  (no alerts)
+
+leftbag_behindchair: 1068 frames @ 25.0 fps
+  GT    frame   711 (  28.4s) bbox [48, 114, 58, 122]
+  (no alerts)
+
+leftbag_pickedup: 1356 frames @ 25.0 fps
+  GT    frame   871 (  34.8s) bbox [195, 15, 237, 61]
+  ALERT frame   900 (  36.0s) bbox [226, 81, 275, 146] -> nearest GT: dt=+1.2s, centre dist=83px, spatial=NO
+
+leftbox: 864 frames @ 25.0 fps
+  GT    frame   811 (  32.4s) bbox [126, 141, 164, 177]
+  ALERT frame   720 (  28.8s) bbox [179, 219, 237, 271] -> nearest GT: dt=-3.6s, centre dist=107px, spatial=NO

@@ -1,0 +1,57 @@
+{
+ "leftbag_atchair": [
+  {
+   "frame": 631,
+   "bbox": [
+    66,
+    117,
+    79,
+    129
+   ]
+  }
+ ],
+ "leftbag_behindchair": [
+  {
+   "frame": 711,
+   "bbox": [
+    48,
+    114,
+    58,
+    122
+   ]
+  }
+ ],
+ "leftbag_pickedup": [
+  {
+   "frame": 871,
+   "bbox": [
+    195,
+    15,
+    237,
+    61
+   ]
+  }
+ ],
+ "leftbag": [
+  {
+   "frame": 1201,
+   "bbox": [
+    294,
+    93,
+    321,
+    131
+   ]
+  }
+ ],
+ "leftbox": [
+  {
+   "frame": 811,
+   "bbox": [
+    126,
+    141,
+    164,
+    177
+   ]
+  }
+ ]
+}
