@@ -21,3 +21,10 @@ detector_original.py
 eval_aboda_v4.py
 run_all.sh
 run_rest.sh
+PETS2006/
+AVSS2007/
+cache_pets/
+cache_avss/
+cache_v2_yolov8n/
+baseline_cache_pets/
+baseline_cache_avss/
