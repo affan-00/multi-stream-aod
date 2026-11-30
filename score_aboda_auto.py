@@ -141,7 +141,15 @@ def make_detector(variant_cfg, stem, drift, dwell, verifier="legacy"):
                 ]
             return out
 
-    det = Variant(stem, background_method=os.environ.get("AOD_BACKGROUND", "edge_adaptive"), verifier=verifier)
+    v2_all = os.environ.get("AOD_V2", "0") == "1"
+    det = Variant(
+        stem,
+        background_method=os.environ.get("AOD_BACKGROUND", "edge_adaptive"),
+        verifier=verifier,
+        relative_area=v2_all or os.environ.get("AOD_REL_AREA", "0") == "1",
+        preserve_ref=v2_all or os.environ.get("AOD_PRESERVE_REF", "0") == "1",
+        owner_proximity=v2_all or os.environ.get("AOD_OWNER_PROX", "0") == "1",
+    )
     det.max_center_drift = drift
     det.static_frame_threshold = dwell
     return det

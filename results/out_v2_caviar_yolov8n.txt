@@ -1,0 +1,33 @@
+
+| Video | GT | TP | FP | FN | Delay (s) | Persistence | Owner | FPS |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| leftbag | 1 | 1 | 1 | 0 | -2.2 | 100% | 0/1 | 286.1 |
+| leftbag_atchair | 1 | 0 | 1 | 1 | - | - | 0/1 | 317.9 |
+| leftbag_behindchair | 1 | 0 | 1 | 1 | - | - | 0/1 | 326.6 |
+| leftbag_pickedup | 1 | 1 | 0 | 0 | 0.1 | 100% | 0/1 | 319.7 |
+| leftbox | 1 | 0 | 1 | 1 | - | - | 0/1 | 324.1 |
+
+| Configuration | TP | FP | FN | Precision [95% CI] | Recall [95% CI] | F1 | Mean delay (s) | Alert persistence | Owner box returned | FPS (total frames / total compute) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Full pipeline (yolov8n, delta_max=40, theta_s=146) | 2 | 4 | 3 | 0.333 [0.10,0.70] | 0.400 [0.12,0.77] | 0.364 | -1.1 | 100% | 0/5 | 312.2 |
+
+leftbag: 1440 frames @ 25.0 fps
+  GT    frame  1201 (  48.0s) bbox [294, 93, 321, 131]
+  ALERT frame   876 (  35.0s) bbox [61, 54, 87, 84] -> nearest GT: dt=-13.0s, centre dist=237px, spatial=NO
+  ALERT frame  1145 (  45.8s) bbox [294, 90, 318, 123] -> nearest GT: dt=-2.2s, centre dist=6px, spatial=ok
+
+leftbag_atchair: 1116 frames @ 25.0 fps
+  GT    frame   631 (  25.2s) bbox [66, 117, 79, 129]
+  ALERT frame   394 (  15.8s) bbox [167, 108, 249, 148] -> nearest GT: dt=-9.5s, centre dist=136px, spatial=NO
+
+leftbag_behindchair: 1068 frames @ 25.0 fps
+  GT    frame   711 (  28.4s) bbox [48, 114, 58, 122]
+  ALERT frame   421 (  16.8s) bbox [67, 242, 120, 270] -> nearest GT: dt=-11.6s, centre dist=144px, spatial=NO
+
+leftbag_pickedup: 1356 frames @ 25.0 fps
+  GT    frame   871 (  34.8s) bbox [195, 15, 237, 61]
+  ALERT frame   873 (  34.9s) bbox [209, 28, 229, 39] -> nearest GT: dt=+0.1s, centre dist=5px, spatial=ok
+
+leftbox: 864 frames @ 25.0 fps
+  GT    frame   811 (  32.4s) bbox [126, 141, 164, 177]
+  ALERT frame   720 (  28.8s) bbox [179, 219, 237, 271] -> nearest GT: dt=-3.6s, centre dist=107px, spatial=NO

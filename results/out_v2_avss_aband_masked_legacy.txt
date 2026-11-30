@@ -1,0 +1,24 @@
+
+| Video | GT | TP | FP | FN | Delay (s) | Persistence | Owner | FPS |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| ab_easy | 1 | 1 | 1 | 0 | 7.2 | 100% | 1/1 | 351.8 |
+| ab_hard | 1 | 1 | 1 | 0 | 50.0 | 100% | 1/1 | 329.8 |
+| ab_medium | 1 | 0 | 0 | 1 | - | - | 0/1 | 309.6 |
+
+| Configuration | TP | FP | FN | Precision [95% CI] | Recall [95% CI] | F1 | Mean delay (s) | Alert persistence | Owner box returned | FPS (total frames / total compute) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Full pipeline (legacy, delta_max=40, theta_s=146) | 2 | 2 | 1 | 0.500 [0.15,0.85] | 0.667 [0.21,0.94] | 0.571 | 28.6 | 100% | 2/3 | 330.4 |
+
+ab_easy: 5474 frames @ 30.0 fps
+  GT    frame  2870 (  95.8s) bbox [59, 242, 147, 397]
+  ALERT frame  2536 (  84.6s) bbox [668, 61, 704, 148] -> nearest GT: dt=-11.1s, centre dist=621px, spatial=NO
+  ALERT frame  3085 ( 102.9s) bbox [59, 243, 147, 501] -> nearest GT: dt=+7.2s, centre dist=52px, spatial=ok
+
+ab_hard: 5311 frames @ 25.0 fps
+  GT    frame  2958 ( 118.3s) bbox [345, 81, 375, 146]
+  ALERT frame  1014 (  40.6s) bbox [655, 59, 704, 299] -> nearest GT: dt=-77.8s, centre dist=326px, spatial=NO
+  ALERT frame  4208 ( 168.3s) bbox [351, 91, 368, 142] -> nearest GT: dt=+50.0s, centre dist=3px, spatial=ok
+
+ab_medium: 4834 frames @ 30.0 fps
+  GT    frame  2310 (  77.1s) bbox [290, 147, 343, 178]
+  (no alerts)

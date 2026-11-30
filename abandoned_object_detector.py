@@ -111,6 +111,9 @@ class AbandonedObjectDetector:
         verifier: str = "legacy",
         yolov8_model: str = "yolov8n.pt",
         yolov8_imgsz: int = 416,
+        relative_area: bool = False,
+        preserve_ref: bool = False,
+        owner_proximity: bool = False,
     ):
         self.camera_id = camera_id
         self.static_frame_threshold = static_frame_threshold
@@ -130,6 +133,9 @@ class AbandonedObjectDetector:
         self.alerts_dir = alerts_dir
         self.background_method = background_method
         self.detect_shadows = detect_shadows
+        self.relative_area = relative_area
+        self.preserve_ref = preserve_ref
+        self.owner_proximity = owner_proximity
 
         if background_method == "mog2":
             self._bg_sub = cv2.createBackgroundSubtractorMOG2(
@@ -178,8 +184,21 @@ class AbandonedObjectDetector:
         self._yolo_cache_persons: List[List[int]] = []
 
     def _reset_ref(self, gray: np.ndarray):
-        self._ref_gray = gray.copy()
-        self._ref_edges = cv2.dilate(cv2.Canny(gray, 60, 150), np.ones((3, 3), np.uint8))
+        new_gray = gray.copy()
+        new_edges = cv2.dilate(cv2.Canny(gray, 60, 150), np.ones((3, 3), np.uint8))
+        if self.preserve_ref and self._ref_gray is not None and self._ref_edges is not None:
+            h, w = gray.shape[:2]
+            pad = 10
+            for o in self.tracked_objects:
+                if o.is_abandoned or o.static_count >= 15:
+                    x1 = max(0, o.dim[0] - pad)
+                    y1 = max(0, o.dim[1] - pad)
+                    x2 = min(w, o.dim[2] + pad)
+                    y2 = min(h, o.dim[3] + pad)
+                    new_gray[y1:y2, x1:x2] = self._ref_gray[y1:y2, x1:x2]
+                    new_edges[y1:y2, x1:x2] = self._ref_edges[y1:y2, x1:x2]
+        self._ref_gray = new_gray
+        self._ref_edges = new_edges
 
     def _segment(self, frame: np.ndarray) -> np.ndarray:
         if self.background_method == "edge_adaptive":
@@ -272,6 +291,18 @@ class AbandonedObjectDetector:
                 return True
         return False
 
+    def _has_nearby_person(self, frame: np.ndarray, dim: List[int]) -> bool:
+        if self._yolo_cache_frame != self.frame_no:
+            self._yolo_cache_persons = self._detect_yolo_persons(frame)
+            self._yolo_cache_frame = self.frame_no
+        for pbox in self._yolo_cache_persons:
+            pw = max(1, pbox[2] - pbox[0])
+            gap_x = max(0, max(dim[0] - pbox[2], pbox[0] - dim[2]))
+            gap_y = max(0, max(dim[1] - pbox[3], pbox[1] - dim[3]))
+            if (gap_x * gap_x + gap_y * gap_y) ** 0.5 <= 0.5 * pw:
+                return True
+        return False
+
     def _find_owner(self, obj: TrackedObject) -> Optional[List[int]]:
         dim = obj.dim
         first_seen = obj.frames[0]
@@ -340,12 +371,19 @@ class AbandonedObjectDetector:
         contours, _ = cv2.findContours(motion_map.copy(), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         abandoned_objs = [o for o in self.tracked_objects if o.is_abandoned]
 
+        if self.relative_area:
+            scale = (frame.shape[0] * frame.shape[1]) / (640.0 * 480.0)
+            min_area = max(40, int(round(self.min_contour_area * scale)))
+            max_area = int(round(self.max_contour_area * scale))
+        else:
+            min_area, max_area = self.min_contour_area, self.max_contour_area
+
         for c in contours:
             area = cv2.contourArea(c)
-            if area < self.min_contour_area or area > self.max_contour_area:
+            if area < min_area or area > max_area:
                 continue
             x, y, w, h = cv2.boundingRect(c)
-            if (w * h) > self.max_contour_area or w > int(frame.shape[1] * 0.40) or h > int(frame.shape[0] * 0.45):
+            if (w * h) > max_area or w > int(frame.shape[1] * 0.40) or h > int(frame.shape[0] * 0.45):
                 continue
             M = cv2.moments(c)
             if M["m00"] == 0:
@@ -395,6 +433,8 @@ class AbandonedObjectDetector:
                 is_person = self._is_mobilenet_person(crop) or self._is_covered_by_yolo_person(frame, dim)
                 if is_person:
                     person_vetoes += 1
+                    clean_streak = 0
+                elif self.owner_proximity and self._has_nearby_person(frame, dim):
                     clean_streak = 0
                 else:
                     clean_streak += 1

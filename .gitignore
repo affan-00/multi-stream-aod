@@ -34,3 +34,6 @@ baseline_cache_caviar/
 cache_mog2_*/
 cache_knn_*/
 snaps_hard/
+cache_v2*/
+cache_AOD_*/
+cache_rel*/
