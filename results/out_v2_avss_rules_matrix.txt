@@ -1,0 +1,21 @@
+--- Rule A (PutObject, 0-200s) UNMASKED ---
+| Configuration | TP | FP | FN | Precision [95% CI] | Recall [95% CI] | F1 | Mean delay (s) | Alert persistence | Owner box returned | FPS (total frames / total compute) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Full pipeline (legacy, delta_max=40, theta_s=146) | 2 | 4 | 1 | 0.333 [0.10,0.70] | 0.667 [0.21,0.94] | 0.444 | 72.7 | 100% | 2/3 | 330.4 |
+| Configuration | TP | FP | FN | Precision [95% CI] | Recall [95% CI] | F1 | Mean delay (s) | Alert persistence | Owner box returned | FPS (total frames / total compute) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Full pipeline (yolov8n, delta_max=40, theta_s=146) | 2 | 3 | 1 | 0.400 [0.12,0.77] | 0.667 [0.21,0.94] | 0.500 | 72.7 | 100% | 2/3 | 313.1 |
+--- Rule A (PutObject, 0-200s) MASKED ---
+| Configuration | TP | FP | FN | Precision [95% CI] | Recall [95% CI] | F1 | Mean delay (s) | Alert persistence | Owner box returned | FPS (total frames / total compute) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Full pipeline (legacy, delta_max=40, theta_s=146) | 2 | 2 | 1 | 0.500 [0.15,0.85] | 0.667 [0.21,0.94] | 0.571 | 72.7 | 100% | 2/3 | 330.4 |
+| Configuration | TP | FP | FN | Precision [95% CI] | Recall [95% CI] | F1 | Mean delay (s) | Alert persistence | Owner box returned | FPS (total frames / total compute) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Full pipeline (yolov8n, delta_max=40, theta_s=146) | 2 | 1 | 1 | 0.667 [0.21,0.94] | 0.667 [0.21,0.94] | 0.667 | 72.7 | 100% | 2/3 | 313.1 |
+--- Rule B (AbandonedObject, 0-60s) UNMASKED ---
+| Configuration | TP | FP | FN | Precision [95% CI] | Recall [95% CI] | F1 | Mean delay (s) | Alert persistence | Owner box returned | FPS (total frames / total compute) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Full pipeline (legacy, delta_max=40, theta_s=146) | 2 | 4 | 1 | 0.333 [0.10,0.70] | 0.667 [0.21,0.94] | 0.444 | 28.6 | 100% | 2/3 | 330.4 |
+| Configuration | TP | FP | FN | Precision [95% CI] | Recall [95% CI] | F1 | Mean delay (s) | Alert persistence | Owner box returned | FPS (total frames / total compute) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Full pipeline (yolov8n, delta_max=40, theta_s=146) | 2 | 3 | 1 | 0.400 [0.12,0.77] | 0.667 [0.21,0.94] | 0.500 | 28.6 | 100% | 2/3 | 313.1 |
