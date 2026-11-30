@@ -111,9 +111,8 @@ class AbandonedObjectDetector:
         verifier: str = "legacy",
         yolov8_model: str = "yolov8n.pt",
         yolov8_imgsz: int = 416,
-        relative_area: bool = False,
-        preserve_ref: bool = False,
-        owner_proximity: bool = False,
+        relative_area: bool = True,
+        owner_proximity: bool = True,
     ):
         self.camera_id = camera_id
         self.static_frame_threshold = static_frame_threshold
@@ -134,7 +133,6 @@ class AbandonedObjectDetector:
         self.background_method = background_method
         self.detect_shadows = detect_shadows
         self.relative_area = relative_area
-        self.preserve_ref = preserve_ref
         self.owner_proximity = owner_proximity
 
         if background_method == "mog2":
@@ -186,21 +184,8 @@ class AbandonedObjectDetector:
         self._yolo_cache_persons: List[List[int]] = []
 
     def _reset_ref(self, gray: np.ndarray):
-        new_gray = gray.copy()
-        new_edges = cv2.dilate(cv2.Canny(gray, 60, 150), np.ones((3, 3), np.uint8))
-        if self.preserve_ref and self._ref_gray is not None and self._ref_edges is not None:
-            h, w = gray.shape[:2]
-            pad = 10
-            for o in self.tracked_objects:
-                if o.is_abandoned or o.static_count >= 15:
-                    x1 = max(0, o.dim[0] - pad)
-                    y1 = max(0, o.dim[1] - pad)
-                    x2 = min(w, o.dim[2] + pad)
-                    y2 = min(h, o.dim[3] + pad)
-                    new_gray[y1:y2, x1:x2] = self._ref_gray[y1:y2, x1:x2]
-                    new_edges[y1:y2, x1:x2] = self._ref_edges[y1:y2, x1:x2]
-        self._ref_gray = new_gray
-        self._ref_edges = new_edges
+        self._ref_gray = gray.copy()
+        self._ref_edges = cv2.dilate(cv2.Canny(gray, 60, 150), np.ones((3, 3), np.uint8))
 
     def _segment(self, frame: np.ndarray) -> np.ndarray:
         if self.background_method == "edge_adaptive":
