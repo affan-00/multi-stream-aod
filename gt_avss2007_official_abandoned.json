@@ -1,0 +1,5 @@
+{
+ "ab_easy":   [{"frame": 2870, "end_frame": 4727, "bbox": [59, 242, 147, 397], "put_frame": 2000}],
+ "ab_medium": [{"frame": 2310, "end_frame": 4593, "bbox": [290, 147, 343, 178], "put_frame": 1410}],
+ "ab_hard":   [{"frame": 2465, "end_frame": 4725, "bbox": [345, 81, 375, 146], "put_frame": 1232}]
+}

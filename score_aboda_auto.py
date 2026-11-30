@@ -50,6 +50,15 @@ def spatial_ok(box, gt_box, pad):
     return inside or iou(box, gt_box) > 0.05
 
 
+def in_ignore_mask(box, mask):
+    if mask is None:
+        return False
+    h, w = mask.shape[:2]
+    cx = min(max(int((box[0] + box[2]) / 2.0), 0), w - 1)
+    cy = min(max(int((box[1] + box[3]) / 2.0), 0), h - 1)
+    return int(mask[cy, cx]) > 127
+
+
 def match_events(gt_list, events, fps, pad=30, max_delay_s=60.0, early_tol=15):
     used, tps, fp = set(), [], []
     for ev in sorted(events, key=lambda e: e["frame"]):
@@ -192,6 +201,7 @@ def run_video(vp, drift, veto, persist, dwell, cache_dir, mnet=True, verifier="l
 def evaluate(videos, gt, drift, veto, persist, dwell, args, mnet=True):
     rows, T = [], dict(gt=0, tp=0, fp=0, fn=0, own=0, frames=0, comp=0.0)
     delays, covs = [], []
+    mask = cv2.imread(args.ignore_mask, cv2.IMREAD_GRAYSCALE) if getattr(args, "ignore_mask", None) else None
     for vp in videos:
         stem = os.path.splitext(os.path.basename(vp))[0].lower()
         if stem not in gt:
@@ -199,7 +209,8 @@ def evaluate(videos, gt, drift, veto, persist, dwell, args, mnet=True):
             continue
         run = run_video(vp, drift, veto, persist, dwell, args.cache_dir, mnet, verifier=args.verifier)
         g = gt[stem]
-        tps, fp, fn = match_events(g, run["events"], run["fps"], args.pad, args.max_delay_s,
+        evs = [e for e in run["events"] if not in_ignore_mask(e["bbox"], mask)]
+        tps, fp, fn = match_events(g, evs, run["fps"], args.pad, args.max_delay_s,
                                    early_tol=int(args.early_tol_s * run["fps"]))
         d = [(ev["frame"] - g[gi]["frame"]) / run["fps"] for gi, ev in tps]
         c = alert_coverage(run, g, tps, args.pad)
@@ -249,9 +260,11 @@ def explain(videos, gt, args):
         print(f"\n{stem}: {run['frames']} frames @ {fps:.1f} fps")
         for g in gt[stem]:
             print(f"  GT    frame {g['frame']:>5} ({g['frame'] / fps:6.1f}s) bbox {g['bbox']}")
-        if not run["events"]:
+        mask = cv2.imread(args.ignore_mask, cv2.IMREAD_GRAYSCALE) if getattr(args, "ignore_mask", None) else None
+        evs = [e for e in run["events"] if not in_ignore_mask(e["bbox"], mask)]
+        if not evs:
             print("  (no alerts)")
-        for ev in run["events"]:
+        for ev in evs:
             cx, cy = (ev["bbox"][0] + ev["bbox"][2]) / 2, (ev["bbox"][1] + ev["bbox"][3]) / 2
             best = None
             for g in gt[stem]:
@@ -419,6 +432,7 @@ def main():
                          "the GT frame is when the owner leaves)")
     ap.add_argument("--explain", action="store_true", help="print GT vs alerts per video (score mode)")
     ap.add_argument("--verifier", choices=["legacy", "yolov8n"], default="legacy")
+    ap.add_argument("--ignore-mask", default=None, help="optional grayscale mask image; alerts whose centre falls on white (>127) pixels are ignored")
     args = ap.parse_args()
 
     if args.mode == "annotate":
