@@ -1,0 +1,11 @@
+=== Locked v2 (REL_AREA + OWNER_PROX, restored cv2 threads) per-stage cost & gating rate ===
+
+--- Verifier: legacy ---
+  ABODA    (37653f): seg=2.01ms/f | trk=0.18ms/f | crop= 80 (10.1ms) | full= 38 (22.6ms) | own=12 (47.0ms) | rho=0.210% | eff_FPS=444.0
+  AVSS2007 (15619f): seg=2.52ms/f | trk=0.26ms/f | crop= 42 (9.8ms) | full= 19 (19.9ms) | own= 6 (44.5ms) | rho=0.269% | eff_FPS=351.8
+  CAVIAR   ( 5844f): seg=0.85ms/f | trk=0.11ms/f | crop= 18 (11.0ms) | full= 17 (24.2ms) | own= 7 (44.7ms) | rho=0.308% | eff_FPS=893.3
+
+--- Verifier: yolov8n ---
+  ABODA    (37653f): seg=1.99ms/f | trk=0.18ms/f | crop= 49 (28.9ms) | full= 26 (11.6ms) | own=11 (45.2ms) | rho=0.130% | eff_FPS=448.3
+  AVSS2007 (15619f): seg=2.57ms/f | trk=0.26ms/f | crop= 55 (12.9ms) | full= 20 (13.8ms) | own= 5 (56.4ms) | rho=0.352% | eff_FPS=343.1
+  CAVIAR   ( 5844f): seg=0.89ms/f | trk=0.12ms/f | crop= 18 (20.0ms) | full= 14 (14.3ms) | own= 6 (57.8ms) | rho=0.308% | eff_FPS=860.2

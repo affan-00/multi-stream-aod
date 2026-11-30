@@ -163,11 +163,13 @@ class AbandonedObjectDetector:
                 self.yolo_labels = f.read().strip().split("\n")
             self._yolov8 = None
         elif verifier == "yolov8n":
+            prev_cv2_threads = cv2.getNumThreads()
             from ultralytics import YOLO
             self.mobilenet = None
             self.yolo = None
             self.yolo_labels = ["person"]
             self._yolov8 = YOLO(yolov8_model)
+            cv2.setNumThreads(prev_cv2_threads)
         else:
             raise ValueError(f"unknown verifier {verifier!r}; use 'legacy' or 'yolov8n'")
 
