@@ -1,0 +1,12 @@
+
+| Video | GT | TP | FP | FN | Delay (s) | Persistence | Owner | FPS |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| leftbag | 1 | 0 | 1 | 1 | - | - | 0/1 | 1196.5 |
+| leftbag_atchair | 1 | 0 | 0 | 1 | - | - | 0/1 | 1398.8 |
+| leftbag_behindchair | 1 | 0 | 0 | 1 | - | - | 0/1 | 1274.6 |
+| leftbag_pickedup | 1 | 0 | 0 | 1 | - | - | 0/1 | 1356.9 |
+| leftbox | 1 | 1 | 0 | 0 | -3.6 | 100% | 0/1 | 1042.2 |
+
+| Configuration | TP | FP | FN | Precision [95% CI] | Recall [95% CI] | F1 | Mean delay (s) | Alert persistence | Owner box returned | FPS (total frames / total compute) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Full pipeline (legacy, delta_max=40, theta_s=146) | 1 | 1 | 4 | 0.500 [0.09,0.91] | 0.200 [0.04,0.62] | 0.286 | -3.6 | 100% | 0/5 | 1252.0 |

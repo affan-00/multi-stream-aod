@@ -1,0 +1,18 @@
+
+| Video | GT | TP | FP | FN | Delay (s) | Persistence | Owner | FPS |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| video1 | 1 | 0 | 0 | 1 | - | - | 0/1 | 872.1 |
+| video2 | 1 | 0 | 0 | 1 | - | - | 0/1 | 735.6 |
+| video3 | 1 | 0 | 0 | 1 | - | - | 0/1 | 734.2 |
+| video4 | 1 | 0 | 0 | 1 | - | - | 0/1 | 644.4 |
+| video5 | 1 | 0 | 1 | 1 | - | - | 0/1 | 714.2 |
+| video6 | 2 | 0 | 0 | 2 | - | - | 0/2 | 782.8 |
+| video7 | 1 | 0 | 0 | 1 | - | - | 0/1 | 668.5 |
+| video8 | 1 | 0 | 0 | 1 | - | - | 0/1 | 682.0 |
+| video9 | 1 | 0 | 0 | 1 | - | - | 0/1 | 726.8 |
+| video10 | 1 | 0 | 0 | 1 | - | - | 0/1 | 708.0 |
+| video11 | 1 | 0 | 3 | 1 | - | - | 0/1 | 671.3 |
+
+| Configuration | TP | FP | FN | Precision [95% CI] | Recall [95% CI] | F1 | Mean delay (s) | Alert persistence | Owner box returned | FPS (total frames / total compute) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Full pipeline (legacy, delta_max=40, theta_s=146) | 0 | 4 | 12 | 0.000 [0.00,0.49] | 0.000 [0.00,0.24] | 0.000 | nan | nan% | 0/12 | 717.9 |

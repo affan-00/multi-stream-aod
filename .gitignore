@@ -31,3 +31,6 @@ baseline_cache_avss/
 CAVIAR/
 cache_caviar/
 baseline_cache_caviar/
+cache_mog2_*/
+cache_knn_*/
+snaps_hard/

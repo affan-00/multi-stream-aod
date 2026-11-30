@@ -1,0 +1,10 @@
+
+| Video | GT | TP | FP | FN | Delay (s) | Persistence | Owner | FPS |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| ab_easy | 1 | 0 | 0 | 1 | - | - | 0/1 | 541.9 |
+| ab_hard | 1 | 0 | 1 | 1 | - | - | 0/1 | 404.8 |
+| ab_medium | 1 | 0 | 1 | 1 | - | - | 0/1 | 442.8 |
+
+| Configuration | TP | FP | FN | Precision [95% CI] | Recall [95% CI] | F1 | Mean delay (s) | Alert persistence | Owner box returned | FPS (total frames / total compute) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Full pipeline (legacy, delta_max=40, theta_s=146) | 0 | 2 | 3 | 0.000 [0.00,0.66] | 0.000 [0.00,0.56] | 0.000 | nan | nan% | 0/3 | 457.5 |
