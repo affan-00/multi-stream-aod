@@ -1,0 +1,8 @@
+=== Final Locked v3 (Canonical-640 Stage-1 + Native-1080p Stage-2, YOLOv8n) on UNIDATA_HD ===
+  left-behined_item_0001 (957f @ 30.0fps) -> compute 330.3 FPS | alerts=0
+  left-behined_item_0002 (1588f @ 30.0fps) -> compute 318.8 FPS | alerts=1
+    ALERT f=1571 ( 52.4s) bbox=[1071, 618, 1212, 861] owner=True
+  left-behined_item_0003 (924f @ 30.0fps) -> compute 302.0 FPS | alerts=0
+  left-behined_item_0004 (1052f @ 30.0fps) -> compute 286.4 FPS | alerts=0
+  left-behined_item_0005 (1180f @ 30.0fps) -> compute 265.2 FPS | alerts=0
+  OVERALL v3_final UNIDATA_HD: 5701 frames | 299.1 FPS

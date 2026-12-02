@@ -34,3 +34,10 @@ AOD_V1=1 python score_aboda_auto.py --mode score --verifier yolov8n --dir ABODA 
 ```
 
 Branch `main` (`v1.0`) remains frozen for `v1` reproducibility; `v2-upgrade` (`v2.0-audited`) holds the audited `v2` release.
+
+## `v3-enhancement` Upgrades & Real Multi-Stream CPU Scaling
+- **Canonical Stage-1 HD Scaling (`max_stage1_width=640`):** Downscales `>720 px` HD inputs to `640 px` width for Stage-1 tracking while cropping native full-resolution boxes for Stage-2 YOLOv8n verification (`W <= 720` feeds remain bit-identical to `v2`).
+- **Env-Aware Cache Keys (`score_aboda_auto.py`):** Includes all `AOD_*` environment toggles in cache filenames to prevent stale ablation replays.
+- **Measured End-to-End Multi-Process Scaling (`benchmark_multistream.py`, `results/out_v3_multistream_bench.txt`):**
+  - `720x480` (ABODA): **12 concurrent streams** at **105.0 FPS/stream E2E** (1,260.0 agg. E2E FPS, 483.4 MB peak RSS).
+  - `1920x1080` (UNIDATA HD): **8 concurrent streams** at **40.4 FPS/stream E2E** (323.4 agg. E2E FPS, 643.3 MB peak RSS).
