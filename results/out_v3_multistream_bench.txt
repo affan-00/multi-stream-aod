@@ -1,0 +1,18 @@
+
+=== End-to-End (Decode + Detect) Concurrent Scaling: ABODA VGA/NTSC (720x480) (600f/stream) ===
+Streams | E2E Wall | Agg E2E FPS | Per-Stream E2E | Per-Stream Compute | RT @30fps |   Peak RSS
+------------------------------------------------------------------------------------------------
+      1 |    2.50s |       240.3 |          240.3 |              254.5 |       YES |   443.6 MB
+      2 |    2.54s |       472.8 |          236.4 |              250.4 |       YES |   442.6 MB
+      4 |    3.16s |       758.6 |          189.6 |              201.3 |       YES |   474.2 MB
+      8 |    4.09s |      1174.3 |          146.8 |              159.6 |       YES |   484.1 MB
+     12 |    5.71s |      1260.0 |          105.0 |              114.2 |       YES |   483.4 MB
+
+=== End-to-End (Decode + Detect) Concurrent Scaling: UNIDATA Full HD (1920x1080 -> v3 Stage-1 640x360) (600f/stream) ===
+Streams | E2E Wall | Agg E2E FPS | Per-Stream E2E | Per-Stream Compute | RT @30fps |   Peak RSS
+------------------------------------------------------------------------------------------------
+      1 |    5.89s |       101.8 |          101.8 |              125.6 |       YES |   527.3 MB
+      2 |    6.94s |       173.0 |           86.5 |              106.9 |       YES |   591.6 MB
+      4 |    8.76s |       274.1 |           68.5 |               87.8 |       YES |   635.9 MB
+      8 |   14.84s |       323.4 |           40.4 |               53.2 |       YES |   643.3 MB
+     12 |   23.16s |       310.9 |           25.9 |               32.6 |        NO |   585.9 MB

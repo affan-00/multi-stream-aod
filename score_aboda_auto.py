@@ -142,12 +142,18 @@ def make_detector(variant_cfg, stem, drift, dwell, verifier="legacy"):
             return out
 
     v1_mode = os.environ.get("AOD_V1", "0") == "1"
+    v2_mode = os.environ.get("AOD_V2", "0") == "1"
+    v3_on = not (v1_mode or v2_mode)
     det = Variant(
         stem,
         background_method=os.environ.get("AOD_BACKGROUND", "edge_adaptive"),
         verifier=verifier,
+        stale_after=int(os.environ.get("AOD_STALE_AFTER", "20")),
         relative_area=(not v1_mode) and os.environ.get("AOD_REL_AREA", "1") == "1",
         owner_proximity=(not v1_mode) and os.environ.get("AOD_OWNER_PROX", "1") == "1",
+        max_stage1_width=int(os.environ.get("AOD_STAGE1_W", "640" if v3_on else "0")),
+        tile_reset=v3_on and os.environ.get("AOD_TILE_RESET", "0") == "1",
+        centroid_assoc=v3_on and os.environ.get("AOD_CENTROID_ASSOC", "0") == "1",
     )
     det.max_center_drift = drift
     det.static_frame_threshold = dwell
@@ -171,7 +177,9 @@ ABLATION = {
 def run_video(vp, drift, veto, persist, dwell, cache_dir, mnet=True, verifier="legacy"):
     stem = os.path.splitext(os.path.basename(vp))[0].lower()
     vtag = "" if verifier == "legacy" else f"_{verifier}"
-    key = f"{stem}__d{drift:g}_s{dwell}_v{int(veto)}_p{int(persist)}{'' if mnet else '_m0'}{vtag}.json"
+    aod_env = "_".join(f"{k[4:]}={os.environ[k]}" for k in sorted(os.environ) if k.startswith("AOD_"))
+    etag = f"__{aod_env}" if aod_env else ""
+    key = f"{stem}__d{drift:g}_s{dwell}_v{int(veto)}_p{int(persist)}{'' if mnet else '_m0'}{vtag}{etag}.json"
     path = os.path.join(cache_dir, key)
     if os.path.exists(path):
         with open(path) as f:

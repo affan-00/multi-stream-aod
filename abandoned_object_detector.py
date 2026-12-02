@@ -113,6 +113,9 @@ class AbandonedObjectDetector:
         yolov8_imgsz: int = 416,
         relative_area: bool = True,
         owner_proximity: bool = True,
+        max_stage1_width: int = 640,
+        tile_reset: bool = False,
+        centroid_assoc: bool = False,
     ):
         self.camera_id = camera_id
         self.static_frame_threshold = static_frame_threshold
@@ -134,6 +137,9 @@ class AbandonedObjectDetector:
         self.detect_shadows = detect_shadows
         self.relative_area = relative_area
         self.owner_proximity = owner_proximity
+        self.max_stage1_width = max_stage1_width
+        self.tile_reset = tile_reset
+        self.centroid_assoc = centroid_assoc
 
         if background_method == "mog2":
             self._bg_sub = cv2.createBackgroundSubtractorMOG2(
@@ -211,7 +217,20 @@ class AbandonedObjectDetector:
             mask = cv2.morphologyEx(combined, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8), iterations=5)
 
             if float(np.count_nonzero(mask)) / mask.size > 0.35:
-                self._reset_ref(gray)
+                if self.tile_reset:
+                    h_g, w_g = gray.shape
+                    cur_ref_edges = cv2.dilate(cv2.Canny(gray, 60, 150), np.ones((3, 3), np.uint8))
+                    grid = 8
+                    for r in range(grid):
+                        y0, y1 = (r * h_g) // grid, ((r + 1) * h_g) // grid
+                        for c_idx in range(grid):
+                            x0, x1 = (c_idx * w_g) // grid, ((c_idx + 1) * w_g) // grid
+                            tile = mask[y0:y1, x0:x1]
+                            if tile.size > 0 and float(np.count_nonzero(tile)) / tile.size > 0.50:
+                                self._ref_gray[y0:y1, x0:x1] = gray[y0:y1, x0:x1]
+                                self._ref_edges[y0:y1, x0:x1] = cur_ref_edges[y0:y1, x0:x1]
+                else:
+                    self._reset_ref(gray)
                 return np.zeros_like(gray)
             return mask
 
@@ -343,9 +362,18 @@ class AbandonedObjectDetector:
         new_events: List[dict] = []
         annotated = frame.copy()
 
-        motion_map = self._segment(frame)
+        orig_h, orig_w = frame.shape[:2]
+        if self.max_stage1_width > 0 and orig_w > 720:
+            s1_scale = self.max_stage1_width / float(orig_w)
+            work = cv2.resize(frame, (self.max_stage1_width, int(round(orig_h * s1_scale))), interpolation=cv2.INTER_AREA)
+        else:
+            s1_scale = 1.0
+            work = frame
+        inv_s1 = 1.0 / s1_scale
+
+        motion_map = self._segment(work)
         if self.frame_no % self.history_stride == 0 or self.frame_no == 1:
-            self._history.append((self.frame_no, frame.copy(), motion_map))
+            self._history.append((self.frame_no, work.copy(), motion_map))
 
         if self.frame_no <= self.warmup_frames:
             return {
@@ -358,8 +386,9 @@ class AbandonedObjectDetector:
         contours, _ = cv2.findContours(motion_map.copy(), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         abandoned_objs = [o for o in self.tracked_objects if o.is_abandoned]
 
+        wh, ww = work.shape[:2]
         if self.relative_area:
-            scale = (frame.shape[0] * frame.shape[1]) / (640.0 * 480.0)
+            scale = (wh * ww) / (640.0 * 480.0)
             min_area = max(40, int(round(self.min_contour_area * scale)))
             max_area = int(round(self.max_contour_area * scale))
         else:
@@ -370,14 +399,14 @@ class AbandonedObjectDetector:
             if area < min_area or area > max_area:
                 continue
             x, y, w, h = cv2.boundingRect(c)
-            if (w * h) > max_area or w > int(frame.shape[1] * 0.40) or h > int(frame.shape[0] * 0.45):
+            if (w * h) > max_area or w > int(ww * 0.40) or h > int(wh * 0.45):
                 continue
             M = cv2.moments(c)
             if M["m00"] == 0:
                 continue
             cx, cy = int(M["m10"] / M["m00"]), int(M["m01"] / M["m00"])
             dim = [x, y, x + w, y + h]
-            if x <= 3 or dim[2] >= frame.shape[1] - 3 or y <= 3 or dim[3] >= frame.shape[0] - 3:
+            if x <= 3 or dim[2] >= ww - 3 or y <= 3 or dim[3] >= wh - 3:
                 continue
 
             if any(
@@ -395,6 +424,19 @@ class AbandonedObjectDetector:
                 if score > best_score:
                     best_score, matched = score, obj
 
+            if matched is None and self.centroid_assoc:
+                best_dist = 20.0
+                for obj in self.tracked_objects:
+                    if obj.is_abandoned or obj.last_frame >= self.frame_no:
+                        continue
+                    d_c = ((cx - obj.center[0]) ** 2 + (cy - obj.center[1]) ** 2) ** 0.5
+                    if d_c <= best_dist and (
+                        iou(dim, obj.dim) > 0.10
+                        or containment(dim, obj.dim) > 0.50
+                        or containment(obj.dim, dim) > 0.50
+                    ):
+                        best_dist, matched = d_c, obj
+
             if matched is None:
                 matched = TrackedObject(self._next_idx, (cx, cy), dim, drift_lock_delay=self.drift_lock_delay)
                 matched.frames.append(self.frame_no)
@@ -411,17 +453,19 @@ class AbandonedObjectDetector:
 
             if still_static and not matched.is_abandoned and due_for_check:
                 matched._last_classify_frame = self.frame_no
-                pad = 25
+                pad = int(round(25 * inv_s1))
+                nx1, ny1 = int(round(x * inv_s1)), int(round(y * inv_s1))
+                nx2, ny2 = int(round((x + w) * inv_s1)), int(round((y + h) * inv_s1))
                 crop = frame[
-                    max(0, y - pad):min(frame.shape[0], y + h + pad),
-                    max(0, x - pad):min(frame.shape[1], x + w + pad),
+                    max(0, ny1 - pad):min(orig_h, ny2 + pad),
+                    max(0, nx1 - pad):min(orig_w, nx2 + pad),
                 ]
                 person_vetoes, clean_streak = self._votes.get(matched.idx, [0, 0])
-                is_person = self._is_mobilenet_person(crop) or self._is_covered_by_yolo_person(frame, dim)
+                is_person = self._is_mobilenet_person(crop) or self._is_covered_by_yolo_person(work, dim)
                 if is_person:
                     person_vetoes += 1
                     clean_streak = 0
-                elif self.owner_proximity and self._has_nearby_person(frame, dim):
+                elif self.owner_proximity and self._has_nearby_person(work, dim):
                     clean_streak = 0
                 else:
                     clean_streak += 1
@@ -431,13 +475,20 @@ class AbandonedObjectDetector:
                     matched.is_abandoned = True
                     matched.owner_box = self._find_owner(matched)
                     abandoned_objs.append(matched)
+                    out_dim = [int(round(v * inv_s1)) for v in dim] if s1_scale != 1.0 else dim
+                    out_loc = (int(round(cx * inv_s1)), int(round(cy * inv_s1))) if s1_scale != 1.0 else (cx, cy)
+                    out_own = (
+                        [int(round(v * inv_s1)) for v in matched.owner_box]
+                        if (matched.owner_box is not None and s1_scale != 1.0)
+                        else matched.owner_box
+                    )
                     event = {
                         "camera_id": self.camera_id,
                         "object_id": matched.idx,
                         "frame_no": self.frame_no,
-                        "location": (cx, cy),
-                        "bbox": dim,
-                        "owner_bbox": matched.owner_box,
+                        "location": out_loc,
+                        "bbox": out_dim,
+                        "owner_bbox": out_own,
                         "timestamp": time.time(),
                     }
                     new_events.append(event)
@@ -449,10 +500,12 @@ class AbandonedObjectDetector:
         ]
         for o in self.tracked_objects:
             if o.is_abandoned:
-                x1, y1, x2, y2 = o.dim
+                x1, y1, x2, y2 = [int(round(v * inv_s1)) for v in o.dim] if s1_scale != 1.0 else o.dim
+                ocx = int(round(o.center[0] * inv_s1)) if s1_scale != 1.0 else o.center[0]
+                ocy = int(round(o.center[1] * inv_s1)) if s1_scale != 1.0 else o.center[1]
                 cv2.rectangle(annotated, (x1, y1), (x2, y2), (0, 0, 255), 3)
                 cv2.putText(
-                    annotated, "ABANDONED OBJECT", (o.center[0], max(20, o.center[1] - 10)),
+                    annotated, "ABANDONED OBJECT", (ocx, max(20, ocy - 10)),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 0, 255), 2,
                 )
 
