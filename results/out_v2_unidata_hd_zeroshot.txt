@@ -1,0 +1,32 @@
+
+=== v1_yolov8n (Untouched 1080p Zero-Shot) ===
+  left-behined_item_0001 (1920x1080, 957f @ 30.0fps) -> compute 38.1 FPS | alerts=1
+    ALERT f= 531 ( 17.7s) bbox=[299, 644, 402, 727] owner=True
+  left-behined_item_0002 (1920x1080, 1588f @ 30.0fps) -> compute 74.7 FPS | alerts=3
+    ALERT f= 812 ( 27.1s) bbox=[461, 220, 567, 255] owner=False
+    ALERT f=1033 ( 34.4s) bbox=[583, 143, 732, 235] owner=False
+    ALERT f=1232 ( 41.1s) bbox=[726, 120, 821, 159] owner=False
+  left-behined_item_0003 (1920x1080, 924f @ 30.0fps) -> compute 51.5 FPS | alerts=1
+    ALERT f= 750 ( 25.0s) bbox=[887, 282, 962, 329] owner=True
+  left-behined_item_0004 (1920x1080, 1052f @ 30.0fps) -> compute 51.0 FPS | alerts=0
+  left-behined_item_0005 (1920x1080, 1180f @ 30.0fps) -> compute 26.3 FPS | alerts=0
+  OVERALL v1_yolov8n: 5701 frames | 43.9 FPS
+
+=== v2_legacy (Untouched 1080p Zero-Shot) ===
+  left-behined_item_0001 (1920x1080, 957f @ 30.0fps) -> compute 55.9 FPS | alerts=1
+    ALERT f= 593 ( 19.8s) bbox=[1274, 177, 1466, 285] owner=True
+  left-behined_item_0002 (1920x1080, 1588f @ 30.0fps) -> compute 79.9 FPS | alerts=1
+    ALERT f=1132 ( 37.7s) bbox=[637, 146, 727, 219] owner=False
+  left-behined_item_0003 (1920x1080, 924f @ 30.0fps) -> compute 66.2 FPS | alerts=0
+  left-behined_item_0004 (1920x1080, 1052f @ 30.0fps) -> compute 62.9 FPS | alerts=0
+  left-behined_item_0005 (1920x1080, 1180f @ 30.0fps) -> compute 51.8 FPS | alerts=0
+  OVERALL v2_legacy: 5701 frames | 63.0 FPS
+
+=== v2_yolov8n (Untouched 1080p Zero-Shot) ===
+  left-behined_item_0001 (1920x1080, 957f @ 30.0fps) -> compute 55.7 FPS | alerts=0
+  left-behined_item_0002 (1920x1080, 1588f @ 30.0fps) -> compute 77.1 FPS | alerts=1
+    ALERT f=1132 ( 37.7s) bbox=[637, 146, 727, 219] owner=False
+  left-behined_item_0003 (1920x1080, 924f @ 30.0fps) -> compute 65.7 FPS | alerts=0
+  left-behined_item_0004 (1920x1080, 1052f @ 30.0fps) -> compute 60.7 FPS | alerts=0
+  left-behined_item_0005 (1920x1080, 1180f @ 30.0fps) -> compute 50.0 FPS | alerts=0
+  OVERALL v2_yolov8n: 5701 frames | 61.4 FPS
