@@ -41,3 +41,7 @@ Branch `main` (`v1.0`) remains frozen for `v1` reproducibility; `v2-upgrade` (`v
 - **Measured End-to-End Multi-Process Scaling (`benchmark_multistream.py`, `results/out_v3_multistream_bench.txt`):**
   - `720x480` (ABODA): **12 concurrent streams** at **105.0 FPS/stream E2E** (1,260.0 agg. E2E FPS, 483.4 MB peak RSS).
   - `1920x1080` (UNIDATA HD): **8 concurrent streams** at **40.4 FPS/stream E2E** (323.4 agg. E2E FPS, 643.3 MB peak RSS).
+
+### Zero-Shot CDnet 2014 (`intermittentObjectMotion`) Check
+- **`sofa` (`320x240`, 2,750f):** `v3` (`961.4 FPS`) and `v3 + Stage-2b` (`1,369.2 FPS`) emit **2 pixel-GT-verified alerts** (`IoU = 0.77, 0.75`, `owner=True`, `0` FP despite 3 motionless seated persons), whereas continuous YOLOv8n (`640px, conf=0.10`) emits `0` alerts at `35.0 FPS` (`results/out_v3_cdnet2014.txt`, `results/out_v3_cdnet2014_diag.txt`).
+- **`abandonedBox` (`432x288`, 4,500f):** `0` alerts for both gated `v3` (`940.9 FPS`) and continuous YOLOv8n (`37.0 FPS`); `60` outdoor global reference resets cap the `17x19 px` box dwell at `89` frames (`< 146`).

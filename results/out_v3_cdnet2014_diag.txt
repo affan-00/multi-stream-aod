@@ -1,0 +1,16 @@
+=== CDnet 2014 Diagnostic & Continuous YOLOv8n Baseline ===
+
+--- Trace: abandonedBox (track_attr=tracked_objects, obj_fields={'idx': 'int', 'center': 'tuple', 'dim': 'list', 'frames': 'list', 'first_center': 'tuple', 'is_abandoned': 'bool', 'owner_box': 'NoneType', 'drift_lock_delay': 'int', '_locked_center': 'NoneType', '_last_classify_frame': 'int'}) ---
+  Ref resets (60 total): first5=[1, 429, 437, 441, 446] | last5=[4458, 4463, 4469, 4476, 4489]
+  Max dwell overall: 132f (threshold=146f) | alerts=0
+  Probe GT2_box [159, 105, 176, 124]: max_matched_dwell=89f | info=(3852, 2377, [154, 107, 202, 134], None)
+
+--- Trace: sofa (track_attr=tracked_objects, obj_fields={'idx': 'int', 'center': 'tuple', 'dim': 'list', 'frames': 'list', 'first_center': 'tuple', 'is_abandoned': 'bool', 'owner_box': 'NoneType', 'drift_lock_delay': 'int', '_locked_center': 'NoneType', '_last_classify_frame': 'int'}) ---
+  Ref resets (1 total): first5=[1] | last5=[1]
+  Max dwell overall: 176f (threshold=146f) | alerts=2
+  Probe GT6_item [124, 125, 153, 151]: max_matched_dwell=63f | info=(1387, 47, [118, 65, 158, 167], None)
+  Probe GT7_item [28, 138, 59, 173]: max_matched_dwell=17f | info=(433, 17, [11, 80, 62, 166], None)
+
+--- Continuous YOLOv8n Bag-Only Baseline (640px, conf=0.10) ---
+  abandonedBox: 37.0 FPS | alerts=0
+  sofa: 35.0 FPS | alerts=0

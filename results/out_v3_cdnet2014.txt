@@ -1,0 +1,15 @@
+=== CDnet 2014 Zero-Shot Evaluation (Locked v3 YOLOv8n vs. v3 + Stage-2b) ===
+
+--- v3_yolov8n ---
+  abandonedBox (432x288, 4500f, temporalROI=2450 4500) -> 940.9 FPS | alerts=0
+  sofa (320x240, 2750f, temporalROI=500 2750) -> 961.4 FPS | alerts=2
+    ALERT f= 635 bbox=[40, 191, 85, 227] owner=True | gt_fg=0.74 max_comp_iou=0.77 fg@+150f=0.74
+    ALERT f=1107 bbox=[76, 134, 106, 161] owner=True | gt_fg=0.46 max_comp_iou=0.75 fg@+150f=0.46
+  OVERALL v3_yolov8n: 7250 frames | 948.6 FPS
+
+--- v3_yolov8n_stage2b ---
+  abandonedBox (432x288, 4500f, temporalROI=2450 4500) -> 999.2 FPS | alerts=0
+  sofa (320x240, 2750f, temporalROI=500 2750) -> 1369.2 FPS | alerts=2
+    ALERT f= 635 bbox=[40, 191, 85, 227] owner=True | gt_fg=0.74 max_comp_iou=0.77 fg@+150f=0.74
+    ALERT f=1107 bbox=[76, 134, 106, 161] owner=True | gt_fg=0.46 max_comp_iou=0.75 fg@+150f=0.46
+  OVERALL v3_yolov8n_stage2b: 7250 frames | 1113.3 FPS
