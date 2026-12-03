@@ -1,0 +1,26 @@
+[ABODA/baseline_v3_no_gate ] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 8 | 3 | 4 | 0.727 [0.43,0.90] | 0.667 [0.39,0.86] | 0.696 | 1.1 | 100% | 7/12 | 431.6 |
+[AVSS_B/baseline_v3_no_gate] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 1 | 3 | 2 | 0.250 [0.05,0.70] | 0.333 [0.06,0.79] | 0.286 | 8.1 | 100% | 1/3 | 340.7 |
+[CAVIAR/baseline_v3_no_gate] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 2 | 2 | 3 | 0.500 [0.15,0.85] | 0.400 [0.12,0.77] | 0.444 | -0.6 | 100% | 1/5 | 815.2 |
+[ABODA/lug_full_c015       ] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 4 | 1 | 8 | 0.800 [0.38,0.96] | 0.333 [0.14,0.61] | 0.471 | 3.6 | 100% | 4/12 | 419.1 |
+[AVSS_B/lug_full_c015      ] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 1 | 0 | 2 | 1.000 [0.21,1.00] | 0.333 [0.06,0.79] | 0.500 | 8.1 | 100% | 1/3 | 322.8 |
+[CAVIAR/lug_full_c015      ] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 0 | 0 | 5 | 0.000 [0.00,0.00] | 0.000 [-0.00,0.43] | 0.000 | nan | nan% | 0/5 | 785.3 |
+[ABODA/lug_full_c025       ] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 4 | 0 | 8 | 1.000 [0.51,1.00] | 0.333 [0.14,0.61] | 0.500 | 3.6 | 100% | 4/12 | 418.6 |
+[AVSS_B/lug_full_c025      ] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 1 | 0 | 2 | 1.000 [0.21,1.00] | 0.333 [0.06,0.79] | 0.500 | 8.1 | 100% | 1/3 | 322.4 |
+[CAVIAR/lug_full_c025      ] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 0 | 0 | 5 | 0.000 [0.00,0.00] | 0.000 [-0.00,0.43] | 0.000 | nan | nan% | 0/5 | 785.7 |
+[ABODA/lug_either_c015     ] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 8 | 2 | 4 | 0.800 [0.49,0.94] | 0.667 [0.39,0.86] | 0.727 | 1.1 | 100% | 7/12 | 421.1 |
+[AVSS_B/lug_either_c015    ] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 1 | 1 | 2 | 0.500 [0.09,0.91] | 0.333 [0.06,0.79] | 0.400 | 8.1 | 100% | 1/3 | 323.0 |
+[CAVIAR/lug_either_c015    ] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 1 | 2 | 4 | 0.333 [0.06,0.79] | 0.200 [0.04,0.62] | 0.250 | -2.3 | 100% | 0/5 | 798.7 |
+[ABODA/lug_either_c025     ] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 8 | 2 | 4 | 0.800 [0.49,0.94] | 0.667 [0.39,0.86] | 0.727 | 1.2 | 100% | 7/12 | 407.9 |
+[AVSS_B/lug_either_c025    ] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 1 | 1 | 2 | 0.500 [0.09,0.91] | 0.333 [0.06,0.79] | 0.400 | 8.1 | 100% | 1/3 | 315.0 |
+[CAVIAR/lug_either_c025    ] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 1 | 2 | 4 | 0.333 [0.06,0.79] | 0.200 [0.04,0.62] | 0.250 | -2.3 | 100% | 0/5 | 789.3 |
+[ABODA/lug_either_c035     ] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 8 | 2 | 4 | 0.800 [0.49,0.94] | 0.667 [0.39,0.86] | 0.727 | 2.4 | 100% | 7/12 | 391.5 |
+[AVSS_B/lug_either_c035    ] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 1 | 1 | 2 | 0.500 [0.09,0.91] | 0.333 [0.06,0.79] | 0.400 | 8.1 | 100% | 1/3 | 306.9 |
+[CAVIAR/lug_either_c035    ] | Full pipeline (yolov8n, delta_max=40, theta_s=146) | 1 | 2 | 4 | 0.333 [0.06,0.79] | 0.200 [0.04,0.62] | 0.250 | -2.3 | 100% | 0/5 | 648.2 |
+
+=== UNIDATA_HD Check (Stage-2b Luggage Gate @ either, conf=0.25) ===
+  left-behined_item_0001: 326.8 FPS | alerts=0
+  left-behined_item_0002: 350.0 FPS | alerts=0
+  left-behined_item_0003: 288.7 FPS | alerts=0
+  left-behined_item_0004: 265.9 FPS | alerts=0
+  left-behined_item_0005: 260.6 FPS | alerts=0
+  OVERALL UNIDATA_HD + Stage-2b: 5701 frames | 297.7 FPS | total_alerts=0

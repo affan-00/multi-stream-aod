@@ -1,3 +1,4 @@
+import hashlib
 #!/usr/bin/env python3
 """
 Automatic, reproducible ABODA scoring (no manual T/F tagging).
@@ -154,6 +155,9 @@ def make_detector(variant_cfg, stem, drift, dwell, verifier="legacy"):
         max_stage1_width=int(os.environ.get("AOD_STAGE1_W", "640" if v3_on else "0")),
         tile_reset=v3_on and os.environ.get("AOD_TILE_RESET", "0") == "1",
         centroid_assoc=v3_on and os.environ.get("AOD_CENTROID_ASSOC", "0") == "1",
+        luggage_model=os.environ.get("AOD_LUGGAGE_MODEL") or None,
+        luggage_conf=float(os.environ.get("AOD_LUGGAGE_CONF", "0.25")),
+        luggage_mode=os.environ.get("AOD_LUGGAGE_MODE", "either"),
     )
     det.max_center_drift = drift
     det.static_frame_threshold = dwell
@@ -178,7 +182,7 @@ def run_video(vp, drift, veto, persist, dwell, cache_dir, mnet=True, verifier="l
     stem = os.path.splitext(os.path.basename(vp))[0].lower()
     vtag = "" if verifier == "legacy" else f"_{verifier}"
     aod_env = "_".join(f"{k[4:]}={os.environ[k]}" for k in sorted(os.environ) if k.startswith("AOD_"))
-    etag = f"__{aod_env}" if aod_env else ""
+    etag = f"__e{hashlib.md5(aod_env.encode()).hexdigest()[:10]}" if aod_env else ""
     key = f"{stem}__d{drift:g}_s{dwell}_v{int(veto)}_p{int(persist)}{'' if mnet else '_m0'}{vtag}{etag}.json"
     path = os.path.join(cache_dir, key)
     if os.path.exists(path):

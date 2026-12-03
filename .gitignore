@@ -42,3 +42,6 @@ paper_v2_sections.tex
 paper_v2_refs.bib
 UNIDATA_HD/
 paper_v3_sections.tex
+weights/
+runs/
+train_luggage_mps.py

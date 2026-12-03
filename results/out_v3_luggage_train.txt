@@ -1,0 +1,8 @@
+=== YOLOv8n Fine-Tuned on LuggageDataset v6i (Test Split, n=1220) ===
+Classes (3): ['backpack', 'bag', 'trolley']
+Train time (MPS, 25 epochs max): 159.7 min
+Weights: weights/yolov8n_luggage.pt (6.18 MB)
+Test Precision: 0.7438
+Test Recall:    0.6706
+Test mAP@50:    0.7403
+Test mAP@50-95: 0.4926

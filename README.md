@@ -23,7 +23,7 @@ Base `v1` thresholds (`theta_s=146`, `delta_max=40`) were calibrated on ABODA; `
 | **CAVIAR** *(Dev, 5 clips; 4 eligible)* | Continuous YOLOv8n (640 px) | 0 / 0 / 5 | 0.000 [0.00, 0.00] | 0.000 [0.00, 0.43] | 0.000 | — | 35.0 |
 | | **`v2` Event-Gated YOLOv8n** | **2 / 4 / 3** *(2 / 3 / 2)* | 0.333 *(0.400)* | 0.400 *(0.500)* | **0.364** *(0.444)* | **-1.1** | **748.0** |
 
-Across all 59,116 frames (`results/out_v2_cost_profile.txt`), Stage-2 neural verification executes on **0.130%-0.352%** of frames (idealized single-process compute upper bound: 11-14 streams at 30 FPS, excluding decode I/O and multi-stream contention).
+Across all 59,116 frames (`results/out_v2_cost_profile.txt`), Stage-2 neural verification executes on **0.130%-0.352%** of frames (see measured 1--12 stream end-to-end concurrent CPU scaling in `results/out_v3_multistream_bench.txt`).
 
 ## Quick Start & Verification
 

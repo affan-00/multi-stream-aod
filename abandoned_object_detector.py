@@ -116,6 +116,9 @@ class AbandonedObjectDetector:
         max_stage1_width: int = 640,
         tile_reset: bool = False,
         centroid_assoc: bool = False,
+        luggage_model: Optional[str] = None,
+        luggage_conf: float = 0.25,
+        luggage_mode: str = "either",
     ):
         self.camera_id = camera_id
         self.static_frame_threshold = static_frame_threshold
@@ -140,6 +143,9 @@ class AbandonedObjectDetector:
         self.max_stage1_width = max_stage1_width
         self.tile_reset = tile_reset
         self.centroid_assoc = centroid_assoc
+        self.luggage_model_path = luggage_model
+        self.luggage_conf = luggage_conf
+        self.luggage_mode = luggage_mode
 
         if background_method == "mog2":
             self._bg_sub = cv2.createBackgroundSubtractorMOG2(
@@ -188,6 +194,15 @@ class AbandonedObjectDetector:
         self._votes: Dict[int, List[int]] = {}
         self._yolo_cache_frame = -1
         self._yolo_cache_persons: List[List[int]] = []
+        self._luggage_cache_frame = -1
+        self._luggage_cache_boxes: List[List[int]] = []
+        if luggage_model:
+            prev_cv2_threads = cv2.getNumThreads()
+            from ultralytics import YOLO
+            self._luggage_net = YOLO(luggage_model)
+            cv2.setNumThreads(prev_cv2_threads)
+        else:
+            self._luggage_net = None
 
     def _reset_ref(self, gray: np.ndarray):
         self._ref_gray = gray.copy()
@@ -250,6 +265,42 @@ class AbandonedObjectDetector:
         mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8), iterations=1)
         mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8), iterations=5)
         return mask
+
+    def _detect_luggage_boxes(self, img: np.ndarray) -> List[List[int]]:
+        if self._luggage_net is None or img.size == 0:
+            return []
+        res = self._luggage_net.predict(
+            img, device="cpu", imgsz=640, conf=self.luggage_conf, verbose=False
+        )[0]
+        if res.boxes is None or len(res.boxes) == 0:
+            return []
+        return [[int(v) for v in b] for b in res.boxes.xyxy.cpu().numpy()]
+
+    def _is_confirmed_luggage(self, work: np.ndarray, dim: List[int], native_frame: np.ndarray, inv_s1: float) -> bool:
+        if self._luggage_net is None:
+            return True
+        if self.luggage_mode in ("full", "either"):
+            if self._luggage_cache_frame != self.frame_no:
+                self._luggage_cache_boxes = self._detect_luggage_boxes(work)
+                self._luggage_cache_frame = self.frame_no
+            cx = (dim[0] + dim[2]) / 2.0
+            cy = (dim[1] + dim[3]) / 2.0
+            for lbox in self._luggage_cache_boxes:
+                inside = (lbox[0] <= cx <= lbox[2]) and (lbox[1] <= cy <= lbox[3])
+                if inside or iou(dim, lbox) > 0.05 or containment(dim, lbox) > 0.30 or containment(lbox, dim) > 0.30:
+                    return True
+            if self.luggage_mode == "full":
+                return False
+        oh, ow = native_frame.shape[:2]
+        nx1, ny1 = int(round(dim[0] * inv_s1)), int(round(dim[1] * inv_s1))
+        nx2, ny2 = int(round(dim[2] * inv_s1)), int(round(dim[3] * inv_s1))
+        pad_x = max(45, int(round((nx2 - nx1) * 0.75)))
+        pad_y = max(45, int(round((ny2 - ny1) * 0.75)))
+        ctx_crop = native_frame[
+            max(0, ny1 - pad_y):min(oh, ny2 + pad_y),
+            max(0, nx1 - pad_x):min(ow, nx2 + pad_x),
+        ]
+        return len(self._detect_luggage_boxes(ctx_crop)) > 0
 
     def _detect_yolov8_persons(self, img: np.ndarray) -> List[List[int]]:
         if img.size == 0:
@@ -472,6 +523,8 @@ class AbandonedObjectDetector:
                 self._votes[matched.idx] = [person_vetoes, clean_streak]
 
                 if clean_streak >= 2 and person_vetoes <= 2:
+                    if not self._is_confirmed_luggage(work, dim, frame, inv_s1):
+                        continue
                     matched.is_abandoned = True
                     matched.owner_box = self._find_owner(matched)
                     abandoned_objs.append(matched)

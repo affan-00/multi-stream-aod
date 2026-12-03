@@ -1,12 +1,29 @@
 #!/usr/bin/env python3
-import glob, os, re, sys
+import sys
+from pathlib import Path
 
-ROW = re.compile(r"^\|\s*(Full pipeline|Continuous|Stage-1|[0-4] [+b]|full w/o|\*\*Overall)|^TOTAL ")
-target = sys.argv[1] if len(sys.argv) > 1 else "results"
-paths = [target] if os.path.isfile(target) else sorted(glob.glob(os.path.join(target, "*.txt")))
-if not paths:
-    sys.exit(f"no .txt files under {target}")
-for p in paths:
-    rows = [ln.rstrip() for ln in open(p, encoding="utf-8", errors="ignore") if ROW.match(ln)]
-    print(f"\n=== {os.path.basename(p)} ===")
-    print("\n".join(rows) if rows else "  (no summary rows found)")
+def main():
+    root = Path(sys.argv[1] if len(sys.argv) > 1 else "results")
+    for p in sorted(root.glob("*.txt")):
+        print(f"\n=== {p.name} ===")
+        found = 0
+        for ln in p.read_text(encoding="utf-8", errors="ignore").splitlines():
+            s = ln.strip()
+            if (
+                s.startswith("| ")
+                or s.startswith("TOTAL ")
+                or (s.startswith("[") and "| Full pipeline" in s)
+                or "rho=" in s
+                or "OVERALL " in s
+                or "Test mAP" in s
+                or "Test Precision" in s
+                or "Test Recall" in s
+                or ("|" in s and ("YES" in s or "NO" in s) and "MB" in s)
+            ):
+                print(s)
+                found += 1
+        if not found:
+            print("  (no summary rows found)")
+
+if __name__ == "__main__":
+    main()
